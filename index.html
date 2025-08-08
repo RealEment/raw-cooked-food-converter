@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nyers–Főtt Konverter</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Konverter">
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e5e7eb; margin: 0; padding: 20px; }
+    select, input, button { padding: 8px; border-radius: 6px; border: 1px solid #444; font-size: 1rem; }
+    button { background: #22c55e; color: #fff; border: none; cursor: pointer; }
+    .card { background: #111827; padding: 16px; border-radius: 8px; max-width: 500px; margin: auto; }
+    .result { font-size: 1.5rem; margin-top: 10px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🍽️ Nyers–Főtt Konverter</h1>
+    <label>Étel</label>
+    <select id="food"></select>
+    <p>Hozam: <span id="yieldHint">—</span></p>
+    <label>Irány</label>
+    <select id="mode">
+      <option value="raw_to_cooked">Nyers → Főtt</option>
+      <option value="cooked_to_raw">Főtt → Nyers</option>
+    </select>
+    <label>Mért tömeg (g)</label>
+    <input id="grams" type="number" placeholder="pl. 150" />
+    <button id="calc">Számolás</button>
+    <div class="result" id="result">— g</div>
+    <p id="explain"></p>
+  </div>
+  <script>
+    const foods = [
+      ['Csirkemell – sütve', 0.75],
+      ['Brokkoli – párolva', 0.92],
+      ['Rizs (fehér, hosszúszemű) – főzve', 2.50],
+      ['Rizs – basmati – főzve', 2.40],
+      ['Rizs – jázmin – főzve', 2.60],
+      ['Édesburgonya – főzve', 1.80],
+      ['Penne – főzve', 1.75],
+      ['Fusilli – főzve', 1.75],
+      ['Spaghetti – főzve', 1.80],
+      ['Marhahús (sovány steak) – sütve', 0.70],
+      ['Lazac – sütve', 0.85],
+      ['Tonhal (friss) – sütve', 0.85]
+    ];
+
+    const foodSel = document.getElementById('food');
+    const modeSel = document.getElementById('mode');
+    const gramsInp = document.getElementById('grams');
+    const resultEl = document.getElementById('result');
+    const explainEl = document.getElementById('explain');
+    const yieldHint = document.getElementById('yieldHint');
+
+    foods.forEach((f, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = f[0];
+      foodSel.appendChild(opt);
+    });
+
+    function updateYieldHint() {
+      const y = foods[foodSel.value][1];
+      yieldHint.textContent = y;
+    }
+
+    function calc() {
+      const y = foods[foodSel.value][1];
+      const g = parseFloat(gramsInp.value);
+      if (isNaN(g)) return;
+      let out;
+      if (modeSel.value === 'raw_to_cooked') {
+        out = g * y;
+        explainEl.textContent = `${g} g nyers × ${y} = ${out.toFixed(1)} g főtt`;
+      } else {
+        out = g / y;
+        explainEl.textContent = `${g} g főtt ÷ ${y} = ${out.toFixed(1)} g nyers`;
+      }
+      resultEl.textContent = `${out.toFixed(1)} g`;
+    }
+
+    document.getElementById('calc').addEventListener('click', calc);
+    foodSel.addEventListener('change', updateYieldHint);
+    updateYieldHint();
+  </script>
+</body>
+</html>
